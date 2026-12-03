@@ -244,3 +244,7 @@
   .price-rule-columns span,.pickup-matriz-notice span,.payment-pickup-notice span{font-size:13px}
   .pickup-matriz-notice strong,.payment-pickup-notice strong{font-size:14px}
 }
+@media(max-width:650px){
+  .order-product-row{grid-template-columns:30px minmax(0,1fr) 96px}
+  .quantity-field span{white-space:nowrap;overflow-wrap:normal}
+}
