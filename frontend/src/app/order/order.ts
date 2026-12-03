@@ -155,7 +155,7 @@ export class OrderPage {
     lines.push('', `TOTAL DOS PRODUTOS: ${this.money(this.total)}`);
     lines.push('', 'RETIRADA DA ENCOMENDA:', `Data: ${this.formatDate(this.pickupDate)}`, `Horário: ${this.pickupTime || 'A combinar'}`, 'Unidade: Matriz — Rua Professora Maria Yone Junqueira, 181, Parque da Represa, Jundiaí - SP', 'Pagamento dos produtos na hora da retirada.');
     if (this.useCart) {
-      lines.push('', 'CARRINHO:', 'Deseja utilizar: Sim', `Retirada junto com os sorvetes em ${this.formatDate(this.pickupDate)}`, `Horário: o mesmo da retirada dos produtos (${this.pickupTime || 'a combinar'})`, `Devolução: ${this.formatDate(this.cartReturnDate)} às ${this.cartReturnTime}`, `Local do evento: ${this.eventLocation.trim() || 'Não informado'}`, 'Valor do carrinho: a confirmar.');
+      lines.push('', 'CARRINHO:', 'Deseja utilizar: Sim', `Retirada junto com os sorvetes em ${this.formatDate(this.pickupDate)}`, `Horário: o mesmo da retirada dos produtos (${this.pickupTime || 'a combinar'})`, `Devolução: ${this.formatDate(this.cartReturnDate)} às ${this.cartReturnTime}`, `Local do evento: ${this.eventLocation.trim() || 'Não informado'}`);
       if (this.cartNotes.trim()) lines.push(`Observações do carrinho: ${this.cartNotes.trim()}`);
     } else lines.push('', 'CARRINHO: Não.');
     if (this.flavorNotes.trim()) lines.push('', `OBSERVAÇÕES SOBRE SABORES: ${this.flavorNotes.trim()}`);

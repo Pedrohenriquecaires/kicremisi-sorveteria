@@ -19,7 +19,7 @@
       <div><b>SEM CARRINHO</b><span>Até 99 picolés: <strong>R$ 1,80 cada</strong></span><span>100 picolés ou mais: <strong>R$ 1,60 cada</strong></span></div>
       <div><b>COM CARRINHO</b><span>Mínimo obrigatório: 100 picolés</span><span>De 100 a 149: <strong>R$ 2,00 cada</strong></span><span>150 ou mais: <strong>R$ 1,80 cada</strong></span></div>
     </div>
-    <p>O valor aplicado é calculado automaticamente pela quantidade de picolés. O carrinho é cobrado à parte, conforme confirmação da loja.</p>
+    <p>O preço unitário muda conforme a quantidade de picolés e a opção de usar o carrinho.</p>
   </section>
 
   <div class="order-layout">
@@ -76,14 +76,14 @@
       </section>
 
       <section class="order-panel">
-        <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>É necessário encomendar pelo menos 100 picolés para levar o carrinho. O aluguel é confirmado à parte pela loja.</p></div></div>
+        <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>É necessário encomendar pelo menos 100 picolés para levar o carrinho. O preço por picolé já segue a faixa “com carrinho” mostrada acima.</p></div></div>
         <div class="cart-question"><b>Deseja utilizar/alugar o carrinho de sorvete?</b><div class="choice-row"><button type="button" [class.choice-selected]="useCart" [disabled]="!canUseCart" [attr.aria-disabled]="!canUseCart" (click)="setCartUse(true)">Sim, desejo um carrinho</button><button type="button" [class.choice-selected]="!useCart" (click)="setCartUse(false)">Não</button></div>@if (!canUseCart) { <p class="cart-minimum-note">A opção de carrinho fica disponível a partir de 100 picolés.</p> }</div>
         @if (useCart) {
           <div class="cart-fields">
             <div class="cart-pickup-notice full-field"><b>A retirada do carrinho será junto com os sorvetes, somente na unidade Matriz.</b><span>Informe a data e o horário de devolução na etapa “Retirada dos produtos”.</span></div>
             <label class="input-field"><span>Local do evento (opcional)</span><input type="text" [(ngModel)]="eventLocation" name="eventLocation" placeholder="Bairro ou endereço do evento"></label>
             <label class="textarea-field full-field"><span>Observações sobre o carrinho</span><textarea rows="2" [(ngModel)]="cartNotes" name="cartNotes" placeholder="Alguma informação que a equipe deva saber?"></textarea></label>
-            <div class="cart-price-note full-field"><b>O valor do carrinho é confirmado pela loja e cobrado à parte.</b> Prazo máximo de uso: 5 dias; devolução no mesmo dia também é permitida.</div>
+            <div class="cart-price-note full-field"><b>Informações de uso</b><span>Prazo máximo de uso: 5 dias. A devolução no mesmo dia também é permitida.</span></div>
           </div>
         }
       </section>
@@ -122,13 +122,13 @@
           <p class="summary-empty">Seus produtos aparecerão aqui.</p>
         }
       </div>
-      <div class="summary-wholesale"><b>Preço dos picolés</b><p>Sem carrinho: até 99 por R$ 1,80 cada; a partir de 100, R$ 1,60. Com carrinho: mínimo de 100; de 100 a 149, R$ 2,00 cada; a partir de 150, R$ 1,80. Carrinho cobrado à parte.</p></div>
+      <div class="summary-wholesale"><b>Preço dos picolés</b><p>Sem carrinho: até 99 por R$ 1,80 cada; a partir de 100, R$ 1,60. Com carrinho: mínimo de 100; de 100 a 149, R$ 2,00 cada; a partir de 150, R$ 1,80.</p></div>
       <div class="summary-total"><span>Total estimado dos produtos</span><b>{{ money(total) }}</b></div>
-      <div class="summary-pickup"><b>Retirada somente na Matriz</b><span>{{ dateLabel(pickupDate) }}</span><span>{{ pickupTime || 'Horário a combinar' }}</span><span>Pagamento na retirada</span></div>
+      <div class="summary-pickup"><b>Retirada somente na Matriz</b><span>Data: {{ dateLabel(pickupDate) }}</span><span>Horário: {{ pickupTime || 'A combinar' }}</span><span>Pagamento dos produtos na retirada</span></div>
       @if (useCart) {
-        <div class="summary-cart"><span>Carrinho · sai junto com os sorvetes na Matriz</span><span>Devolução: {{ dateLabel(cartReturnDate) }} · {{ cartReturnTime || 'Horário a informar' }}</span><b>Valor a confirmar</b></div>
+        <div class="summary-cart"><b>Uso do carrinho</b><span>Retirada junto com os sorvetes na Matriz · {{ dateLabel(pickupDate) }} às {{ pickupTime || 'horário a combinar' }}</span><span>Devolução: {{ dateLabel(cartReturnDate) }} às {{ cartReturnTime || 'horário a informar' }}</span></div>
       }
-      <p class="summary-disclaimer">Esta é uma estimativa. A disponibilidade, o valor do carrinho e os detalhes finais serão confirmados pela sorveteria.</p>
+      <p class="summary-disclaimer">Esta é uma estimativa. A disponibilidade dos produtos e os detalhes finais serão confirmados pela sorveteria.</p>
       <div id="order-errors" aria-live="polite">@if (formError) { <p class="form-message form-error">{{ formError }}</p> }</div>
       <button type="button" class="button button-primary submit-order" (click)="validateAndOpenWhatsApp()">Continuar no WhatsApp <span>↗</span></button>
       <p class="whatsapp-disclaimer">O WhatsApp abre com a mensagem preenchida. Você precisa apertar enviar. Abrir o WhatsApp não confirma a encomenda.</p>
