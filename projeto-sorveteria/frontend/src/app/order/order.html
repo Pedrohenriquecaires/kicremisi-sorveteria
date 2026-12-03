@@ -1,0 +1,136 @@
+<section class="page-hero order-hero">
+  <div class="eyebrow"><span class="eyebrow-dot"></span> UMA ENCOMENDA COM A SUA CARA</div>
+  <h1>Monte sua <span>encomenda.</span></h1>
+  <p>Escolha produtos, distribua os sabores e conte os detalhes do seu evento. A disponibilidade final será confirmada pela nossa equipe.</p>
+</section>
+
+<section class="order-page section-wrap">
+  <div class="order-deadline">
+    <span class="deadline-icon">7</span>
+    <div>
+      <b>Planeje com pelo menos 7 dias de antecedência</b>
+      <p>Para garantir a organização e a disponibilidade, nossas encomendas precisam ser realizadas com pelo menos 7 dias completos de antecedência. A data será validada novamente ao abrir o WhatsApp.</p>
+    </div>
+  </div>
+
+  <div class="order-layout">
+    <div class="order-form-column">
+      <section class="order-panel">
+        <div class="order-panel-title"><span>01</span><div><h2>Escolha os produtos</h2><p>Tradicionais e recheados ficam juntos na categoria Picolé. As caixas de 5L e 10L são exclusivas desta página.</p></div></div>
+        <div class="order-product-list">
+          @for (product of products; track product.id) {
+            <div class="order-product-row">
+              <span class="order-product-icon">{{ product.icon }}</span>
+              <div class="order-product-description">
+                <b>{{ product.name }}</b>
+                <small>{{ money(product.price) }} / unidade @if (product.wholesalePrice) { · atacado {{ money(product.wholesalePrice) }} por unidade a partir de {{ product.minimum }}}</small>
+                @if (product.id === 'box5' || product.id === 'box10') { <small>Sabores inclusos a confirmar com a loja.</small> }
+              </div>
+              <label class="quantity-field"><span>Quantidade</span><input type="number" min="0" step="1" [(ngModel)]="quantities[product.id]" [name]="'qty-' + product.id" [attr.aria-label]="'Quantidade de ' + product.name"></label>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="order-panel">
+        <div class="order-panel-title"><span>02</span><div><h2>Distribua os sabores</h2><p>A soma dos sabores deve ser igual à quantidade selecionada. Sabores esgotados também podem ser pedidos para encomenda e serão confirmados pela loja.</p></div></div>
+        @if (selectedProducts.length) {
+          @for (product of selectedProducts; track product.id) {
+            <div class="flavor-allocation">
+              <div class="allocation-heading"><b>{{ product.name }}</b><span>@if (product.flavors.length) { {{ flavorTotal(product) }} de {{ selectedQuantity(product) }} distribuídas } @else { Sabores a confirmar }</span></div>
+              @if (product.flavors.length) {
+                <div class="allocation-grid">
+                  @for (flavor of product.flavors; track flavor.name) {
+                    <label class="allocation-flavor">
+                      <span class="allocation-flavor-name">{{ flavor.name }}</span>
+                      <span class="allocation-tags">
+                        @if (flavor.filled) { <small class="filled-tag">RECHEADO</small> }
+                        @if (flavor.base) { <small class="flavor-base-tag" [class.base-milk]="flavor.base === 'leite'" [class.base-water]="flavor.base === 'agua'">A BASE DE {{ flavor.base === 'leite' ? 'LEITE' : 'ÁGUA' }}</small> }
+                      </span>
+                      <input type="number" min="0" step="1" [(ngModel)]="allocations[product.id][flavor.name]" [name]="'flavor-' + product.id + '-' + flavor.name" [attr.aria-label]="'Quantidade de ' + flavor.name + ' em ' + product.name">
+                    </label>
+                  }
+                </div>
+                @if (quantityDifference(product) > 0) { <p class="allocation-hint">Distribua mais {{ quantityDifference(product) }} unidade(s) entre os sabores.</p> }
+                @if (quantityDifference(product) < 0) { <p class="allocation-hint">Reduza {{ -quantityDifference(product) }} unidade(s) da distribuição de sabores.</p> }
+              } @else {
+                <p class="box-flavor-pending">A lista de sabores inclusos nas caixas ainda será confirmada. Se quiser, descreva sua preferência nas observações abaixo.</p>
+              }
+            </div>
+          }
+        } @else {
+          <p class="empty-state">Adicione produtos acima para escolher os sabores.</p>
+        }
+        <label class="textarea-field"><span>Observações sobre sabores e substituições</span><textarea rows="3" [(ngModel)]="flavorNotes" name="flavorNotes" placeholder="Ex.: sabores preferidos para as caixas ou opções para substituição"></textarea></label>
+      </section>
+
+      <section class="order-panel">
+        <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>O preço do carrinho é informado pela loja e não entra no total estimado.</p></div></div>
+        <div class="cart-question"><b>Deseja utilizar/alugar o carrinho de sorvete?</b><div class="choice-row"><button type="button" [class.choice-selected]="useCart" (click)="setCartUse(true)">Sim, quero consultar</button><button type="button" [class.choice-selected]="!useCart" (click)="setCartUse(false)">Não</button></div></div>
+        @if (useCart) {
+          <div class="cart-fields">
+            <div class="cart-pickup-notice full-field"><b>A retirada do carrinho será junto com a retirada dos sorvetes.</b><span>Usaremos a mesma data, horário e unidade escolhidos na etapa “Retirada dos produtos”. A data e as condições de devolução serão combinadas diretamente com a loja.</span></div>
+            <label class="input-field"><span>Local do evento (opcional)</span><input type="text" [(ngModel)]="eventLocation" name="eventLocation" placeholder="Bairro ou endereço do evento"></label>
+            <label class="textarea-field full-field"><span>Observações sobre o carrinho</span><textarea rows="2" [(ngModel)]="cartNotes" name="cartNotes" placeholder="Alguma informação que a equipe deva saber?"></textarea></label>
+            <div class="cart-price-note full-field"><b>Valor do carrinho: a confirmar.</b> Não será somado ao valor dos produtos. Prazo máximo de uso: 5 dias; uso no mesmo dia permitido.</div>
+          </div>
+        }
+      </section>
+
+      <section class="order-panel">
+        <div class="order-panel-title"><span>04</span><div><h2>Retirada dos produtos</h2><p>Escolha uma data com pelo menos 7 dias completos de antecedência.</p></div></div>
+        <div class="pickup-fields">
+          <label class="input-field"><span>Data desejada para retirada *</span><input type="date" [(ngModel)]="pickupDate" name="pickupDate" [min]="minimumPickupDate"><small>A data mínima disponível muda conforme o dia em que você abre o WhatsApp.</small></label>
+          <label class="input-field"><span>Horário para retirar @if (useCart) { os produtos e o carrinho } @else { os produtos }</span><input type="time" [(ngModel)]="pickupTime" name="pickupTime"><small>@if (useCart) { Este horário vale para os produtos e para a retirada do carrinho. } @else { Selecione o horário desejado para retirar os produtos. }</small></label>
+          <label class="input-field"><span>Unidade de retirada @if (useCart) { dos produtos e do carrinho } @else { dos produtos } *</span><select [(ngModel)]="pickupUnit" name="pickupUnit">@for (unit of units; track unit) { <option [value]="unit">{{ unit }}</option> }</select></label>
+        </div>
+      </section>
+
+      <section class="order-panel">
+        <div class="order-panel-title"><span>05</span><div><h2>Seus dados</h2><p>Precisamos de um contato para conversar sobre a solicitação.</p></div></div>
+        <div class="customer-fields">
+          <label class="input-field"><span>Nome completo *</span><input type="text" [(ngModel)]="customerName" name="customerName" autocomplete="name" placeholder="Como podemos chamar você?"></label>
+          <label class="input-field"><span>Telefone / WhatsApp *</span><input type="tel" [(ngModel)]="customerPhone" name="customerPhone" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+          <label class="input-field full-field"><span>E-mail (opcional)</span><input type="email" [(ngModel)]="customerEmail" name="customerEmail" autocomplete="email" placeholder="voce@exemplo.com"></label>
+          <label class="textarea-field full-field"><span>Observações adicionais</span><textarea rows="3" [(ngModel)]="customerNotes" name="customerNotes" placeholder="Conte um pouco mais sobre a ocasião ou seu pedido"></textarea></label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="order-summary">
+      <div class="summary-top"><span>✳</span><div><small>SUA ENCOMENDA</small><h2>Resumo do pedido</h2></div></div>
+      <div class="summary-lines">
+        @if (selectedProducts.length) {
+          @for (product of selectedProducts; track product.id) {
+            <div class="summary-line"><span>{{ selectedQuantity(product) }} × {{ product.name }}<small>{{ money(unitPrice(product)) }} por unidade · @if (product.flavors.length) { @for (flavor of product.flavors; track flavor.name) { @if (allocations[product.id][flavor.name] > 0) { {{ flavor.name }} {{ allocations[product.id][flavor.name] }}; } } } @else { Sabores a confirmar }</small></span><b>{{ money(subtotal(product)) }}</b></div>
+          }
+        } @else {
+          <p class="summary-empty">Seus produtos aparecerão aqui.</p>
+        }
+      </div>
+      <div class="summary-wholesale"><b>Preços de atacado</b><p>São aplicados a todas as unidades da categoria ao atingir o mínimo. Você pode misturar os sabores de Picolé, Copão e Pote 1,5L.</p></div>
+      <div class="summary-total"><span>Total estimado dos produtos</span><b>{{ money(total) }}</b></div>
+      <div class="summary-pickup"><b>Retirada dos produtos</b><span>{{ dateLabel(pickupDate) }}</span><span>{{ pickupTime || 'Horário a combinar' }}</span><span>{{ pickupUnit }}</span></div>
+      @if (useCart) {
+        <div class="summary-cart"><span>Carrinho · retirada junto com os sorvetes · {{ dateLabel(pickupDate) }} · {{ pickupUnit }}</span><b>Valor a confirmar</b></div>
+      }
+      <p class="summary-disclaimer">Esta é uma estimativa. A disponibilidade, o valor do carrinho e os detalhes finais serão confirmados pela sorveteria.</p>
+      <div id="order-errors" aria-live="polite">@if (formError) { <p class="form-message form-error">{{ formError }}</p> }</div>
+      <button type="button" class="button button-primary submit-order" (click)="validateAndOpenWhatsApp()">Continuar no WhatsApp <span>↗</span></button>
+      <p class="whatsapp-disclaimer">O WhatsApp abre com a mensagem preenchida. Você precisa apertar enviar. Abrir o WhatsApp não confirma a encomenda.</p>
+    </aside>
+  </div>
+</section>
+
+@if (confirmationOpen) {
+  <div class="order-modal-backdrop">
+    <section class="order-confirmation" role="dialog" aria-modal="true" aria-labelledby="confirmation-title">
+      <span class="confirmation-icon">✓</span>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> KI CREMOSO</div>
+      <h2 id="confirmation-title">Sua encomenda está pronta!</h2>
+      <p>A mensagem foi preparada no WhatsApp. Toque em <b>Enviar</b> no aplicativo e aguarde a confirmação da loja sobre disponibilidade e detalhes.</p>
+      <div class="confirmation-reminder">Abrir o WhatsApp não envia a mensagem nem confirma a encomenda automaticamente.</div>
+      <button type="button" class="button button-primary" (click)="closeConfirmation()">Entendi</button>
+    </section>
+  </div>
+}

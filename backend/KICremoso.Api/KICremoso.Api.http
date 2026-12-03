@@ -1,0 +1,8 @@
+@KICremoso.Api_HostAddress = http://localhost:5063
+
+GET {{KICremoso.Api_HostAddress}}/api/catalog
+Accept: application/json
+
+###
+GET {{KICremoso.Api_HostAddress}}/api/units
+Accept: application/json
