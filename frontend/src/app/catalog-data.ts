@@ -43,21 +43,21 @@ export const PICOLÉ_FLAVORS: FlavorOption[] = [
 
 export const CATALOG_GROUPS: CatalogGroup[] = [
   { id: 'picole', name: 'Picolé', price: 2.5, wholesalePrice: 1.8, minimum: 10, description: 'Tradicionais e recheados em uma categoria só. Misture os sabores para chegar ao preço de atacado.', icon: '🍓', flavors: PICOLÉ_FLAVORS },
-  { id: 'skimo', name: 'Skimo', price: 3, description: 'Picolés Skimo em três versões.', icon: '🍫', flavors: [
+  { id: 'skimo', name: 'Skimo', price: 5, wholesalePrice: 4, minimum: 10, description: 'Picolés Skimo em três versões; atacado a partir de 10 unidades.', icon: '🍫', flavors: [
     { name: 'Skimo tradicional', detail: 'Versão tradicional do Skimo.' },
     { name: 'Skimo branco', detail: 'Versão branca do Skimo.' },
     { name: 'Skimo tentação', detail: 'Versão Tentação do Skimo.' },
   ] },
-  { id: 'copao', name: 'Copão', price: 8, wholesalePrice: 4, minimum: 10, description: 'Sabores para aproveitar de colher, com atacado a partir de 10 unidades.', icon: '🍨', flavors: [
+  { id: 'copao', name: 'Copão', price: 8, wholesalePrice: 4.5, minimum: 10, description: 'Copão de 300 ml, com atacado a partir de 10 unidades.', icon: '🍨', flavors: [
     { name: 'Chocolate', detail: 'Sabor clássico de chocolate.' }, { name: 'Morango', detail: 'Sabor frutado de morango.' },
     { name: 'Flocos', detail: 'Sabor de flocos.' }, { name: 'Napolitano', detail: 'Combinação napolitana.' },
     { name: 'Milho', detail: 'Sabor de milho.' }, { name: 'Leite condensado', detail: 'Sabor de leite condensado.' },
     { name: 'Limão', detail: 'Sabor de limão.' }, { name: 'Laka', detail: 'Sabor Laka.' },
     { name: 'Coco branco', detail: 'Sabor delicado de coco branco.' },
   ] },
-  { id: 'pote15', name: 'Pote 1,5L', price: 23, wholesalePrice: 18, minimum: 5, description: 'Potes para compartilhar em casa; atacado a partir de 5 unidades.', icon: '🍦', flavors: [
+  { id: 'pote15', name: 'Pote 1,5L', price: 23, wholesalePrice: 19, minimum: 5, description: 'Potes para compartilhar em casa; atacado a partir de 5 unidades.', icon: '🍦', flavors: [
     { name: 'Chocolate', detail: 'Sabor clássico de chocolate.' }, { name: 'Morango', detail: 'Sabor frutado de morango.' },
-    { name: 'Ninho trufado', detail: 'Sabor Ninho trufado.' }, { name: 'Napolitado', detail: 'Sabor informado pela loja como napolitado.' },
+    { name: 'Ninho trufado', detail: 'Sabor Ninho trufado.' }, { name: 'Napolitano', detail: 'Combinação napolitana.' },
     { name: 'Bosque Nevada', detail: 'Sabor Bosque Nevada.' }, { name: 'Flocos', detail: 'Sabor de flocos.' },
     { name: 'Coco', detail: 'Sabor de coco.' }, { name: 'Laka', detail: 'Sabor Laka.' },
     { name: 'Torta de limão', detail: 'Sabor de torta de limão.' }, { name: 'Iogurte com amora', detail: 'Sabor de iogurte com amora.' },
