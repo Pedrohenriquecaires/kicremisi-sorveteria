@@ -39,7 +39,7 @@
                 }
                 @if (product.id === 'box10') { <small>Escolha entre os sabores listados abaixo.</small> }
               </div>
-              <label class="quantity-field"><span>Quantidade</span><input type="number" min="0" step="1" [(ngModel)]="quantities[product.id]" [name]="'qty-' + product.id" [attr.aria-label]="'Quantidade de ' + product.name"></label>
+              <label class="quantity-field"><span>Quantidade</span>@if (product.id === 'picole') { <input type="number" min="0" step="1" [ngModel]="quantities[product.id]" (ngModelChange)="updatePopsicleQuantity($event)" [name]="'qty-' + product.id" [attr.aria-label]="'Quantidade de ' + product.name"> } @else { <input type="number" min="0" step="1" [(ngModel)]="quantities[product.id]" [name]="'qty-' + product.id" [attr.aria-label]="'Quantidade de ' + product.name"> }</label>
             </div>
           }
         </div>
@@ -77,7 +77,7 @@
 
       <section class="order-panel">
         <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>É necessário encomendar pelo menos 100 picolés para levar o carrinho. O aluguel é confirmado à parte pela loja.</p></div></div>
-        <div class="cart-question"><b>Deseja utilizar/alugar o carrinho de sorvete?</b><div class="choice-row"><button type="button" [class.choice-selected]="useCart" (click)="setCartUse(true)">Sim, quero consultar</button><button type="button" [class.choice-selected]="!useCart" (click)="setCartUse(false)">Não</button></div></div>
+        <div class="cart-question"><b>Deseja utilizar/alugar o carrinho de sorvete?</b><div class="choice-row"><button type="button" [class.choice-selected]="useCart" [disabled]="!canUseCart" [attr.aria-disabled]="!canUseCart" (click)="setCartUse(true)">Sim, desejo um carrinho</button><button type="button" [class.choice-selected]="!useCart" (click)="setCartUse(false)">Não</button></div>@if (!canUseCart) { <p class="cart-minimum-note">A opção de carrinho fica disponível a partir de 100 picolés.</p> }</div>
         @if (useCart) {
           <div class="cart-fields">
             <div class="cart-pickup-notice full-field"><b>A retirada do carrinho será junto com os sorvetes, somente na unidade Matriz.</b><span>Informe a data e o horário de devolução na etapa “Retirada dos produtos”.</span></div>

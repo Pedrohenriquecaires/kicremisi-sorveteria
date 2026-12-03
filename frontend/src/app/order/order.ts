@@ -50,6 +50,10 @@ export class OrderPage {
     return Number(this.quantities['picole'] || 0);
   }
 
+  protected get canUseCart(): boolean {
+    return this.popsicleQuantity >= 100;
+  }
+
   protected get minimumCartReturnDate(): string {
     return this.pickupDate || this.minimumPickupDate;
   }
@@ -64,11 +68,17 @@ export class OrderPage {
   }
 
   protected setCartUse(value: boolean): void {
+    if (value && !this.canUseCart) return;
     this.useCart = value;
     if (!value) {
       this.cartReturnDate = '';
       this.cartReturnTime = '';
     }
+  }
+
+  protected updatePopsicleQuantity(value: number | string): void {
+    this.quantities['picole'] = Number(value || 0);
+    if (!this.canUseCart && this.useCart) this.setCartUse(false);
   }
 
   protected selectedQuantity(product: OrderProduct): number {
