@@ -53,6 +53,7 @@ export const CATALOG_GROUPS: CatalogGroup[] = [
     { name: 'Flocos', detail: 'Sabor de flocos.' }, { name: 'Napolitano', detail: 'Combinação napolitana.' },
     { name: 'Milho', detail: 'Sabor de milho.' }, { name: 'Leite condensado', detail: 'Sabor de leite condensado.' },
     { name: 'Limão', detail: 'Sabor de limão.' }, { name: 'Laka', detail: 'Sabor Laka.' },
+    { name: 'Coco branco', detail: 'Sabor delicado de coco branco.' },
   ] },
   { id: 'pote15', name: 'Pote 1,5L', price: 23, wholesalePrice: 18, minimum: 5, description: 'Potes para compartilhar em casa; atacado a partir de 5 unidades.', icon: '🍦', flavors: [
     { name: 'Chocolate', detail: 'Sabor clássico de chocolate.' }, { name: 'Morango', detail: 'Sabor frutado de morango.' },
@@ -66,6 +67,12 @@ export const CATALOG_GROUPS: CatalogGroup[] = [
 
 export const ORDER_GROUPS: CatalogGroup[] = [
   ...CATALOG_GROUPS,
-  { id: 'box5', name: 'Caixa de sorvete 5L', price: 50, description: 'Sabores inclusos serão confirmados pela loja.', icon: '🎉', flavors: [] },
-  { id: 'box10', name: 'Caixa de sorvete 10L', price: 100, description: 'Sabores inclusos serão confirmados pela loja.', icon: '🍧', flavors: [] },
+  { id: 'box10', name: 'Caixa de sorvete 10L', price: 120, description: 'Caixa de 10 litros. Pagamento na retirada.', icon: '🍧', flavors: [
+    { name: 'Flocos', detail: 'Sabor de flocos.' }, { name: 'Milho', detail: 'Sabor de milho.' },
+    { name: 'Morango', detail: 'Sabor frutado de morango.' }, { name: 'Coco branco', detail: 'Sabor delicado de coco branco.' },
+    { name: 'Bosque Nevada', detail: 'Sabor Bosque Nevada.' }, { name: 'Torta de limão', detail: 'Sabor de torta de limão.' },
+    { name: 'Abacaxi ao vinho', detail: 'Sabor de abacaxi ao vinho.' }, { name: 'Ninho trufado', detail: 'Sabor Ninho trufado.' },
+    { name: 'Pistache', detail: 'Sabor de pistache.' }, { name: 'Chocolate', detail: 'Sabor clássico de chocolate.' },
+    { name: 'Laka', detail: 'Sabor Laka.' }, { name: 'Iogurte com amora', detail: 'Sabor de iogurte com amora.' },
+  ] },
 ];

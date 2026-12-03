@@ -13,18 +13,31 @@
     </div>
   </div>
 
+  <section class="order-price-rules" aria-labelledby="price-rules-title">
+    <h2 id="price-rules-title">Preços dos picolés para encomenda</h2>
+    <div class="price-rule-columns">
+      <div><b>SEM CARRINHO</b><span>Até 99 picolés: <strong>R$ 1,80 cada</strong></span><span>100 picolés ou mais: <strong>R$ 1,60 cada</strong></span></div>
+      <div><b>COM CARRINHO</b><span>Mínimo obrigatório: 100 picolés</span><span>De 100 a 149: <strong>R$ 2,00 cada</strong></span><span>150 ou mais: <strong>R$ 1,80 cada</strong></span></div>
+    </div>
+    <p>O valor aplicado é calculado automaticamente pela quantidade de picolés. O carrinho é cobrado à parte, conforme confirmação da loja.</p>
+  </section>
+
   <div class="order-layout">
     <div class="order-form-column">
       <section class="order-panel">
-        <div class="order-panel-title"><span>01</span><div><h2>Escolha os produtos</h2><p>Tradicionais e recheados ficam juntos na categoria Picolé. As caixas de 5L e 10L são exclusivas desta página.</p></div></div>
+        <div class="order-panel-title"><span>01</span><div><h2>Escolha os produtos</h2><p>Tradicionais e recheados ficam juntos na categoria Picolé. A caixa de 10L é exclusiva desta página.</p></div></div>
         <div class="order-product-list">
           @for (product of products; track product.id) {
             <div class="order-product-row">
               <span class="order-product-icon">{{ product.icon }}</span>
               <div class="order-product-description">
                 <b>{{ product.name }}</b>
-                <small>{{ money(product.price) }} / unidade @if (product.wholesalePrice) { · atacado {{ money(product.wholesalePrice) }} por unidade a partir de {{ product.minimum }}}</small>
-                @if (product.id === 'box5' || product.id === 'box10') { <small>Sabores inclusos a confirmar com a loja.</small> }
+                @if (product.id === 'picole') {
+                  @if (selectedQuantity(product) > 0) { <small>{{ money(unitPrice(product)) }} por picolé nesta faixa de quantidade.</small> } @else { <small>Consulte as faixas de preço para encomenda acima.</small> }
+                } @else {
+                  <small>{{ money(product.price) }} / unidade @if (product.wholesalePrice) { · atacado {{ money(product.wholesalePrice) }} por unidade a partir de {{ product.minimum }}}</small>
+                }
+                @if (product.id === 'box10') { <small>Escolha entre os sabores listados abaixo.</small> }
               </div>
               <label class="quantity-field"><span>Quantidade</span><input type="number" min="0" step="1" [(ngModel)]="quantities[product.id]" [name]="'qty-' + product.id" [attr.aria-label]="'Quantidade de ' + product.name"></label>
             </div>
@@ -53,8 +66,6 @@
                 </div>
                 @if (quantityDifference(product) > 0) { <p class="allocation-hint">Distribua mais {{ quantityDifference(product) }} unidade(s) entre os sabores.</p> }
                 @if (quantityDifference(product) < 0) { <p class="allocation-hint">Reduza {{ -quantityDifference(product) }} unidade(s) da distribuição de sabores.</p> }
-              } @else {
-                <p class="box-flavor-pending">A lista de sabores inclusos nas caixas ainda será confirmada. Se quiser, descreva sua preferência nas observações abaixo.</p>
               }
             </div>
           }
@@ -65,33 +76,36 @@
       </section>
 
       <section class="order-panel">
-        <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>O preço do carrinho é informado pela loja e não entra no total estimado.</p></div></div>
+        <div class="order-panel-title"><span>03</span><div><h2>Carrinho para o evento</h2><p>É necessário encomendar pelo menos 100 picolés para levar o carrinho. O aluguel é confirmado à parte pela loja.</p></div></div>
         <div class="cart-question"><b>Deseja utilizar/alugar o carrinho de sorvete?</b><div class="choice-row"><button type="button" [class.choice-selected]="useCart" (click)="setCartUse(true)">Sim, quero consultar</button><button type="button" [class.choice-selected]="!useCart" (click)="setCartUse(false)">Não</button></div></div>
         @if (useCart) {
           <div class="cart-fields">
-            <div class="cart-pickup-notice full-field"><b>A retirada do carrinho será junto com a retirada dos sorvetes.</b><span>Usaremos a mesma data, horário e unidade escolhidos na etapa “Retirada dos produtos”. A data e as condições de devolução serão combinadas diretamente com a loja.</span></div>
+            <div class="cart-pickup-notice full-field"><b>A retirada do carrinho será junto com os sorvetes, somente na unidade Matriz.</b><span>Informe a data e o horário de devolução na etapa “Retirada dos produtos”.</span></div>
             <label class="input-field"><span>Local do evento (opcional)</span><input type="text" [(ngModel)]="eventLocation" name="eventLocation" placeholder="Bairro ou endereço do evento"></label>
             <label class="textarea-field full-field"><span>Observações sobre o carrinho</span><textarea rows="2" [(ngModel)]="cartNotes" name="cartNotes" placeholder="Alguma informação que a equipe deva saber?"></textarea></label>
-            <div class="cart-price-note full-field"><b>Valor do carrinho: a confirmar.</b> Não será somado ao valor dos produtos. Prazo máximo de uso: 5 dias; uso no mesmo dia permitido.</div>
+            <div class="cart-price-note full-field"><b>O valor do carrinho é confirmado pela loja e cobrado à parte.</b> Prazo máximo de uso: 5 dias; devolução no mesmo dia também é permitida.</div>
           </div>
         }
       </section>
 
       <section class="order-panel">
-        <div class="order-panel-title"><span>04</span><div><h2>Retirada dos produtos</h2><p>Escolha uma data com pelo menos 7 dias completos de antecedência.</p></div></div>
+        <div class="order-panel-title"><span>04</span><div><h2>Retirada e devolução</h2><p>Retirada somente na Matriz, com pelo menos 7 dias completos de antecedência. O pagamento é feito na retirada.</p></div></div>
         <div class="pickup-fields">
+          <div class="pickup-matriz-notice full-field"><strong>RETIRADA SOMENTE NA UNIDADE MATRIZ</strong><span>Rua Professora Maria Yone Junqueira, 181 — Parque da Represa, Jundiaí - SP</span></div>
           <label class="input-field"><span>Data desejada para retirada *</span><input type="date" [(ngModel)]="pickupDate" name="pickupDate" [min]="minimumPickupDate"><small>A data mínima disponível muda conforme o dia em que você abre o WhatsApp.</small></label>
           <label class="input-field"><span>Horário para retirar @if (useCart) { os produtos e o carrinho } @else { os produtos }</span><input type="time" [(ngModel)]="pickupTime" name="pickupTime"><small>@if (useCart) { Este horário vale para os produtos e para a retirada do carrinho. } @else { Selecione o horário desejado para retirar os produtos. }</small></label>
-          <label class="input-field"><span>Unidade de retirada @if (useCart) { dos produtos e do carrinho } @else { dos produtos } *</span><select [(ngModel)]="pickupUnit" name="pickupUnit">@for (unit of units; track unit) { <option [value]="unit">{{ unit }}</option> }</select></label>
+          @if (useCart) {
+            <label class="input-field"><span>Data para devolver o carrinho *</span><input type="date" [(ngModel)]="cartReturnDate" name="cartReturnDate" [min]="minimumCartReturnDate" [max]="maximumCartReturnDate"><small>A devolução deve ser feita em até 5 dias após a retirada.</small></label>
+            <label class="input-field"><span>Horário para devolver o carrinho *</span><input type="time" [(ngModel)]="cartReturnTime" name="cartReturnTime"></label>
+          }
+          <div class="payment-pickup-notice full-field"><strong>PAGAMENTO NA RETIRADA</strong><span>O pagamento dos produtos é feito na hora em que a encomenda for retirada na Matriz.</span></div>
         </div>
       </section>
 
       <section class="order-panel">
-        <div class="order-panel-title"><span>05</span><div><h2>Seus dados</h2><p>Precisamos de um contato para conversar sobre a solicitação.</p></div></div>
+        <div class="order-panel-title"><span>05</span><div><h2>Seus dados</h2><p>Informe seu nome para identificarmos a encomenda que você enviará pelo WhatsApp.</p></div></div>
         <div class="customer-fields">
           <label class="input-field"><span>Nome completo *</span><input type="text" [(ngModel)]="customerName" name="customerName" autocomplete="name" placeholder="Como podemos chamar você?"></label>
-          <label class="input-field"><span>Telefone / WhatsApp *</span><input type="tel" [(ngModel)]="customerPhone" name="customerPhone" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-          <label class="input-field full-field"><span>E-mail (opcional)</span><input type="email" [(ngModel)]="customerEmail" name="customerEmail" autocomplete="email" placeholder="voce@exemplo.com"></label>
           <label class="textarea-field full-field"><span>Observações adicionais</span><textarea rows="3" [(ngModel)]="customerNotes" name="customerNotes" placeholder="Conte um pouco mais sobre a ocasião ou seu pedido"></textarea></label>
         </div>
       </section>
@@ -108,11 +122,11 @@
           <p class="summary-empty">Seus produtos aparecerão aqui.</p>
         }
       </div>
-      <div class="summary-wholesale"><b>Preços de atacado</b><p>São aplicados a todas as unidades da categoria ao atingir o mínimo. Você pode misturar os sabores de Picolé, Copão e Pote 1,5L.</p></div>
+      <div class="summary-wholesale"><b>Preço dos picolés</b><p>Sem carrinho: até 99 por R$ 1,80 cada; a partir de 100, R$ 1,60. Com carrinho: mínimo de 100; de 100 a 149, R$ 2,00 cada; a partir de 150, R$ 1,80. Carrinho cobrado à parte.</p></div>
       <div class="summary-total"><span>Total estimado dos produtos</span><b>{{ money(total) }}</b></div>
-      <div class="summary-pickup"><b>Retirada dos produtos</b><span>{{ dateLabel(pickupDate) }}</span><span>{{ pickupTime || 'Horário a combinar' }}</span><span>{{ pickupUnit }}</span></div>
+      <div class="summary-pickup"><b>Retirada somente na Matriz</b><span>{{ dateLabel(pickupDate) }}</span><span>{{ pickupTime || 'Horário a combinar' }}</span><span>Pagamento na retirada</span></div>
       @if (useCart) {
-        <div class="summary-cart"><span>Carrinho · retirada junto com os sorvetes · {{ dateLabel(pickupDate) }} · {{ pickupUnit }}</span><b>Valor a confirmar</b></div>
+        <div class="summary-cart"><span>Carrinho · sai junto com os sorvetes na Matriz</span><span>Devolução: {{ dateLabel(cartReturnDate) }} · {{ cartReturnTime || 'Horário a informar' }}</span><b>Valor a confirmar</b></div>
       }
       <p class="summary-disclaimer">Esta é uma estimativa. A disponibilidade, o valor do carrinho e os detalhes finais serão confirmados pela sorveteria.</p>
       <div id="order-errors" aria-live="polite">@if (formError) { <p class="form-message form-error">{{ formError }}</p> }</div>

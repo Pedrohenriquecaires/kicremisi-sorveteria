@@ -14,22 +14,21 @@ type OrderProduct = CatalogGroup;
 })
 export class OrderPage {
   protected readonly storeWhatsapp = '5511997229046';
-  protected readonly units = ['Matriz', 'Filial'];
+  protected readonly pickupUnit = 'Matriz';
   protected readonly products: OrderProduct[] = ORDER_GROUPS;
 
   protected quantities: Record<string, number> = Object.fromEntries(this.products.map((product) => [product.id, 0]));
   protected allocations: Record<string, Record<string, number>> = Object.fromEntries(this.products.map((product) => [product.id, Object.fromEntries(product.flavors.map((flavor) => [flavor.name, 0]))]));
   protected customerName = '';
-  protected customerPhone = '';
-  protected customerEmail = '';
   protected customerNotes = '';
   protected flavorNotes = '';
   protected pickupDate = '';
-  protected pickupUnit = 'Matriz';
   protected useCart = false;
   protected pickupTime = '';
   protected eventLocation = '';
   protected cartNotes = '';
+  protected cartReturnDate = '';
+  protected cartReturnTime = '';
   protected formError = '';
   protected confirmationOpen = false;
 
@@ -47,8 +46,29 @@ export class OrderPage {
     return this.selectedProducts.reduce((sum, product) => sum + this.subtotal(product), 0);
   }
 
+  protected get popsicleQuantity(): number {
+    return Number(this.quantities['picole'] || 0);
+  }
+
+  protected get minimumCartReturnDate(): string {
+    return this.pickupDate || this.minimumPickupDate;
+  }
+
+  protected get maximumCartReturnDate(): string {
+    return this.pickupDate ? this.addDays(this.pickupDate, 5) : '';
+  }
+
+  protected get popsicleUnitPrice(): number {
+    if (this.useCart) return this.popsicleQuantity >= 150 ? 1.8 : 2;
+    return this.popsicleQuantity >= 100 ? 1.6 : 1.8;
+  }
+
   protected setCartUse(value: boolean): void {
     this.useCart = value;
+    if (!value) {
+      this.cartReturnDate = '';
+      this.cartReturnTime = '';
+    }
   }
 
   protected selectedQuantity(product: OrderProduct): number {
@@ -64,6 +84,7 @@ export class OrderPage {
   }
 
   protected unitPrice(product: OrderProduct): number {
+    if (product.id === 'picole') return this.popsicleUnitPrice;
     if (product.wholesalePrice !== undefined && this.selectedQuantity(product) >= (product.minimum ?? Number.MAX_SAFE_INTEGER)) return product.wholesalePrice;
     return product.price;
   }
@@ -85,9 +106,12 @@ export class OrderPage {
     this.confirmationOpen = false;
     if (!this.selectedProducts.length) return this.fail('Adicione pelo menos um produto à encomenda.');
     if (!this.customerName.trim()) return this.fail('Informe seu nome completo.');
-    if (!this.customerPhone.trim()) return this.fail('Informe um telefone para contato.');
     if (!this.pickupDate) return this.fail('Escolha a data de retirada dos produtos.');
     if (this.daysBetween(this.todayInSaoPaulo(), this.pickupDate) < 7) return this.fail('A retirada precisa ser marcada com pelo menos 7 dias completos de antecedência. Escolha outra data.');
+    if (this.useCart && this.popsicleQuantity < 100) return this.fail('Para levar o carrinho, é necessário encomendar pelo menos 100 picolés.');
+    if (this.useCart && !this.cartReturnDate) return this.fail('Informe a data de devolução do carrinho.');
+    if (this.useCart && !this.cartReturnTime) return this.fail('Informe o horário de devolução do carrinho.');
+    if (this.useCart && (this.daysBetween(this.pickupDate, this.cartReturnDate) < 0 || this.daysBetween(this.pickupDate, this.cartReturnDate) > 5)) return this.fail('A devolução do carrinho deve acontecer entre a retirada e, no máximo, 5 dias depois.');
 
     for (const product of this.selectedProducts) {
       if (!Number.isInteger(this.selectedQuantity(product)) || this.selectedQuantity(product) < 1) return this.fail(`Confira a quantidade de ${product.name}.`);
@@ -113,17 +137,15 @@ export class OrderPage {
   }
 
   private buildWhatsAppMessage(): string {
-    const lines = ['Olá! Gostaria de realizar uma encomenda.', '', 'DADOS DO CLIENTE:', `Nome: ${this.customerName.trim()}`, `Telefone: ${this.customerPhone.trim()}`];
-    if (this.customerEmail.trim()) lines.push(`E-mail: ${this.customerEmail.trim()}`);
-    lines.push('', 'PRODUTOS:');
+    const lines = ['Olá! Gostaria de realizar uma encomenda.', '', 'DADOS DO CLIENTE:', `Nome: ${this.customerName.trim()}`, '', 'PRODUTOS:'];
     for (const product of this.selectedProducts) {
       const flavorList = product.flavors.filter((flavor) => Number(this.allocations[product.id]?.[flavor.name] || 0) > 0).map((flavor) => `${this.allocations[product.id][flavor.name]} ${flavor.name}`).join(', ');
       lines.push('', `${product.name}:`, `Quantidade: ${this.selectedQuantity(product)}`, `Sabores: ${flavorList || 'A confirmar com a loja'}`, `Preço unitário aplicado: ${this.money(this.unitPrice(product))}`, `Valor: ${this.money(this.subtotal(product))}`);
     }
     lines.push('', `TOTAL DOS PRODUTOS: ${this.money(this.total)}`);
-    lines.push('', 'RETIRADA DA ENCOMENDA:', `Data: ${this.formatDate(this.pickupDate)}`, `Horário: ${this.pickupTime || 'A combinar'}`, `Unidade: ${this.pickupUnit}`);
+    lines.push('', 'RETIRADA DA ENCOMENDA:', `Data: ${this.formatDate(this.pickupDate)}`, `Horário: ${this.pickupTime || 'A combinar'}`, 'Unidade: Matriz — Rua Professora Maria Yone Junqueira, 181, Parque da Represa, Jundiaí - SP', 'Pagamento dos produtos na hora da retirada.');
     if (this.useCart) {
-      lines.push('', 'CARRINHO:', 'Deseja utilizar: Sim', `Retirada junto com os sorvetes em ${this.formatDate(this.pickupDate)}`, `Unidade e horário: os mesmos da retirada dos produtos (${this.pickupUnit}, ${this.pickupTime || 'a combinar'})`, `Local do evento: ${this.eventLocation.trim() || 'Não informado'}`, 'Data e condições de devolução: combinar diretamente com a loja.', 'Valor do carrinho: A confirmar.');
+      lines.push('', 'CARRINHO:', 'Deseja utilizar: Sim', `Retirada junto com os sorvetes em ${this.formatDate(this.pickupDate)}`, `Horário: o mesmo da retirada dos produtos (${this.pickupTime || 'a combinar'})`, `Devolução: ${this.formatDate(this.cartReturnDate)} às ${this.cartReturnTime}`, `Local do evento: ${this.eventLocation.trim() || 'Não informado'}`, 'Valor do carrinho: a confirmar.');
       if (this.cartNotes.trim()) lines.push(`Observações do carrinho: ${this.cartNotes.trim()}`);
     } else lines.push('', 'CARRINHO: Não.');
     if (this.flavorNotes.trim()) lines.push('', `OBSERVAÇÕES SOBRE SABORES: ${this.flavorNotes.trim()}`);
@@ -164,16 +186,15 @@ export class OrderPage {
     this.quantities = Object.fromEntries(this.products.map((product) => [product.id, 0]));
     this.allocations = Object.fromEntries(this.products.map((product) => [product.id, Object.fromEntries(product.flavors.map((flavor) => [flavor.name, 0]))]));
     this.customerName = '';
-    this.customerPhone = '';
-    this.customerEmail = '';
     this.customerNotes = '';
     this.flavorNotes = '';
     this.pickupDate = '';
     this.pickupTime = '';
-    this.pickupUnit = 'Matriz';
     this.useCart = false;
     this.eventLocation = '';
     this.cartNotes = '';
+    this.cartReturnDate = '';
+    this.cartReturnTime = '';
     this.formError = '';
   }
 

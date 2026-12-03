@@ -186,3 +186,28 @@
   .order-panel,.order-summary{padding:14px}
   .hero-art{transform:scale(.59);margin-bottom:-128px}
 }
+
+/* Faixas de preço e avisos da encomenda */
+.order-price-rules{margin:0 0 22px;padding:20px 22px;border:2px solid #f2a33a;border-radius:13px;background:#fff9ef;color:#28475a}
+.order-price-rules h2{margin:0 0 13px;font-size:19px;color:#193950}
+.price-rule-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.price-rule-columns>div{display:grid;gap:7px;padding:13px;border:1px solid #f2d4ac;border-radius:9px;background:#fff}
+.price-rule-columns>div>b{color:#b5530e;font-size:14px}
+.price-rule-columns span{font-size:14px;line-height:1.5}
+.price-rule-columns strong{color:#075486}
+.order-price-rules>p{margin:12px 0 0;font-size:13px;line-height:1.6}
+.pickup-matriz-notice,.payment-pickup-notice{display:grid;gap:5px;padding:14px 16px;border-radius:9px;line-height:1.5}
+.pickup-matriz-notice{border:2px solid #0877b9;background:#eaf6fc;color:#173b52}
+.pickup-matriz-notice strong{font-size:16px;color:#075486}
+.pickup-matriz-notice span,.payment-pickup-notice span{font-size:14px}
+.payment-pickup-notice{border:1px solid #f2d4ac;background:#fff9ef;color:#674b31}
+.payment-pickup-notice strong{font-size:15px;color:#b5530e}
+.cart-fields .cart-pickup-notice{border:2px solid #0877b9}
+.summary-cart{gap:4px}
+@media(max-width:650px){
+  .order-price-rules{padding:16px}
+  .price-rule-columns{grid-template-columns:minmax(0,1fr)}
+  .order-price-rules h2{font-size:18px}
+  .price-rule-columns span,.pickup-matriz-notice span,.payment-pickup-notice span{font-size:13px}
+  .pickup-matriz-notice strong,.payment-pickup-notice strong{font-size:14px}
+}
