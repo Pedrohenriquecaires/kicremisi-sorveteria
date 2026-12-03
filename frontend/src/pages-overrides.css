@@ -236,6 +236,7 @@
   .summary-total b{font-size:16px}
   .summary-pickup span,.summary-cart span{font-size:13px}
 }
+.party-copy>p{color:#e8f5fc;}
 @media(max-width:650px){
   .order-price-rules{padding:16px}
   .price-rule-columns{grid-template-columns:minmax(0,1fr)}
